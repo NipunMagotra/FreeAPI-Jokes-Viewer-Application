@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreeAPI Jokes Viewer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900">
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-12">
+            <h1 class="text-5xl font-bold text-white mb-4">😂 Jokes Viewer</h1>
+            <p class="text-xl text-purple-200">Powered by FreeAPI</p>
+        </header>
+
+        <main class="max-w-4xl mx-auto">
+            <div class="flex justify-center mb-8">
+                <button id="getJokeBtn" class="bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-bold py-4 px-8 rounded-full text-xl shadow-lg transform hover:scale-105 transition-all duration-300">
+                    Get Random Joke
+                </button>
+            </div>
+
+            <div id="jokeContainer" class="bg-white/10 backdrop-blur-lg rounded-2xl p-8 shadow-2xl border border-white/20 hidden">
+                <div id="jokeContent" class="text-2xl text-white leading-relaxed"></div>
+            </div>
+
+            <div id="loading" class="text-center hidden">
+                <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-purple-400"></div>
+                <p class="text-white mt-4 text-lg">Loading joke...</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const getJokeBtn = document.getElementById('getJokeBtn');
+        const jokeContainer = document.getElementById('jokeContainer');
+        const jokeContent = document.getElementById('jokeContent');
+        const loading = document.getElementById('loading');
+
+        const API_URL = 'https://api.freeapi.app/api/v1/public/randomjokes';
+
+        async function getRandomJoke() {
+            getJokeBtn.disabled = true;
+            jokeContainer.classList.add('hidden');
+            loading.classList.remove('hidden');
+
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+
+                if (data.success && data.data) {
+                    const joke = data.data;
+                    if (joke.type === 'single') {
+                        jokeContent.innerHTML = `<p>${joke.joke}</p>`;
+                    } else if (joke.type === 'twopart') {
+                        jokeContent.innerHTML = `
+                            <p class="mb-4"><strong>Q:</strong> ${joke.setup}</p>
+                            <p class="text-yellow-300"><strong>A:</strong> ${joke.delivery}</p>
+                        `;
+                    }
+                    jokeContainer.classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error('Error fetching joke:', error);
+                jokeContent.innerHTML = '<p class="text-red-400">Oops! Failed to fetch a joke. Please try again.</p>';
+                jokeContainer.classList.remove('hidden');
+            } finally {
+                loading.classList.add('hidden');
+                getJokeBtn.disabled = false;
+            }
+        }
+
+        getJokeBtn.addEventListener('click', getRandomJoke);
+
+        window.addEventListener('load', () => {
+            getRandomJoke();
+        });
+    </script>
+</body>
+</html>
